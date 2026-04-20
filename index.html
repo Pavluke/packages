@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>packages — pavluke</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #141414;
+      --surface2: #1a1a1a;
+      --border: #242424;
+      --fg: #f0ece4;
+      --muted: #5a5652;
+      --accent: #e8d5a0;
+      --accent2: #a0c4e8;
+      --green: #a0e8b4;
+      --red: #e8a0a0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.3;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 13, 13, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 50;
+    }
+
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-logo span {
+      color: var(--accent);
+    }
+
+    .nav-logo:hover {
+      color: var(--fg);
+    }
+
+    .nav-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 120px 32px 64px;
+      max-width: 900px;
+      margin: 0 auto;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: rise 0.8s ease forwards 0.1s;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 6vw, 56px);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.6;
+    }
+
+    /* ── PACKAGES ── */
+    .packages {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 32px 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pkg {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: rise 0.7s ease forwards;
+    }
+
+    .pkg:nth-child(1) {
+      animation-delay: 0.3s;
+    }
+
+    .pkg:nth-child(2) {
+      animation-delay: 0.45s;
+    }
+
+    .pkg-header {
+      padding: 28px 32px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .pkg-meta {
+      flex: 1;
+    }
+
+    .pkg-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 20px;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+
+    .pkg-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 480px;
+    }
+
+    .pkg-links {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+      align-items: flex-start;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .link-btn:hover {
+      border-color: var(--fg);
+      color: var(--fg);
+    }
+
+    .link-btn svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* ── DEMO AREA ── */
+    .demo-area {
+      background: var(--surface2);
+      padding: 32px;
+    }
+
+    .demo-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    /* ══ SNAP FLOATER DEMO ══ */
+    .snap-demo {
+      position: relative;
+      height: 320px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg);
+      user-select: none;
+    }
+
+    /* mock phone screen content */
+    .snap-screen-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .snap-bar {
+      height: 12px;
+      border-radius: 6px;
+      background: var(--border);
+    }
+
+    .snap-bar.short {
+      width: 60%;
+    }
+
+    .snap-bar.shorter {
+      width: 40%;
+    }
+
+    .snap-hint {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    /* snap target indicators */
+    .snap-target {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border: 1px dashed #2a2a2a;
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    .snap-target.tl {
+      top: 12px;
+      left: 12px;
+    }
+
+    .snap-target.tr {
+      top: 12px;
+      right: 12px;
+    }
+
+    .snap-target.bl {
+      bottom: 12px;
+      left: 12px;
+    }
+
+    .snap-target.br {
+      bottom: 12px;
+      right: 12px;
+    }
+
+    .snap-demo.dragging .snap-target {
+      opacity: 1;
+    }
+
+    .snap-demo.dragging .snap-hint {
+      opacity: 0;
+    }
+
+    /* the floater button */
+    .floater-btn {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      transition: box-shadow 0.2s, transform 0.15s;
+      z-index: 10;
+      touch-action: none;
+    }
+
+    .floater-btn:active {
+      cursor: grabbing;
+    }
+
+    .floater-btn.snapping {
+      transition: left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        top 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        bottom 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        right 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s;
+    }
+
+    .floater-btn svg {
+      width: 18px;
+      height: 18px;
+      color: #0d0d0d;
+    }
+
+    /* ══ CENSOR DEMO ══ */
+    .censor-demo {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .censor-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .mode-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(232, 213, 160, 0.06);
+    }
+
+    .censor-input-wrap {
+      position: relative;
+    }
+
+    .censor-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--fg);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.6;
+    }
+
+    .censor-input:focus {
+      border-color: var(--muted);
+    }
+
+    .censor-input::placeholder {
+      color: var(--muted);
+    }
+
+    .censor-output {
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 56px;
+      word-break: break-word;
+    }
+
+    .censored-word {
+      font-weight: 500;
+    }
+
+    .censored-word.mode-mask {
+      color: var(--accent);
+    }
+
+    .censored-word.mode-tag {
+      color: var(--red);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+    }
+
+    .censored-word.mode-blur {
+      filter: blur(4px);
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .censored-word.mode-blur.revealed {
+      filter: none;
+    }
+
+    .output-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+    }
+
+    /* ══ DEBANG DEMO ══ */
+    .debang-demo {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .debang-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .debang-col-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .debang-col-label.bad {
+      color: var(--red);
+    }
+
+    .debang-col-label.good {
+      color: var(--green);
+    }
+
+    .code-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--muted);
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .code-block .kw {
+      color: #a0c4e8;
+    }
+
+    .code-block .str {
+      color: #a0e8b4;
+    }
+
+    .code-block .fg {
+      color: var(--fg);
+    }
+
+    .code-block .fn {
+      color: var(--accent);
+    }
+
+    .crash-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      align-self: flex-start;
+    }
+
+    .crash-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .error-output {
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    .error-output.visible {
+      display: block;
+    }
+
+    .error-output.bad {
+      background: rgba(232, 160, 160, 0.06);
+      border: 1px solid rgba(232, 160, 160, 0.2);
+      color: var(--red);
+    }
+
+    .error-output.good {
+      background: rgba(160, 232, 180, 0.06);
+      border: 1px solid rgba(160, 232, 180, 0.2);
+      color: var(--green);
+    }
+
+    /* ── MISC ── */
+    @keyframes rise {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        padding: 0 20px;
+      }
+
+      .hero,
+      .packages {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .pkg-header {
+        flex-direction: column;
+      }
+
+      .demo-area {
+        padding: 20px;
+      }
+
+      .debang-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a href="/" class="nav-logo">pavluke<span>.</span></a>
+    <span class="nav-badge">packages</span>
+  </nav>
+
+  <section class="hero">
+    <p class="hero-eyebrow">open source · Flutter</p>
+    <h1>Flutter <em>packages</em><br>by pavluke</h1>
+    <p>A collection of Flutter packages. Try the live demos below.</p>
+  </section>
+
+  <div class="packages">
+
+    <!-- ═══ SNAP FLOATER ═══ -->
+    <div class="pkg">
+      <div class="pkg-header">
+        <div class="pkg-meta">
+          <div class="pkg-name">snap_floater</div>
+          <div class="pkg-desc">A draggable floating button that snaps to predefined screen positions. Controlled
+            programmatically from anywhere in the widget tree.</div>
+        </div>
+        <div class="pkg-links">
+          <a class="link-btn" href="https://github.com/Pavluke/snap_floater" target="_blank">
+            <svg viewBox="0 0 16 16" fill="currentColor">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+            </svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+      <div class="demo-area">
+        <div class="demo-label">Live demo — drag the button</div>
+        <div class="snap-demo" id="snapDemo">
+          <div class="snap-screen-content">
+            <div class="snap-bar" style="width:75%"></div>
+            <div class="snap-bar short"></div>
+            <div class="snap-bar" style="width:90%"></div>
+            <div class="snap-bar shorter"></div>
+            <div class="snap-bar" style="width:65%"></div>
+            <div class="snap-bar" style="width:80%"></div>
+            <div class="snap-bar short"></div>
+          </div>
+          <div class="snap-target tl"></div>
+          <div class="snap-target tr"></div>
+          <div class="snap-target bl"></div>
+          <div class="snap-target br"></div>
+          <div class="floater-btn" id="floaterBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </div>
+          <div class="snap-hint">drag to snap to corners</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ FLUTTER CENSOR IT ═══ -->
+    <div class="pkg">
+      <div class="pkg-header">
+        <div class="pkg-meta">
+          <div class="pkg-name">censor_it_flutter</div>
+          <div class="pkg-desc">Profanity censoring for Flutter with multi-language support, custom widget builders, and
+            overlay effects.</div>
+        </div>
+        <div class="pkg-links">
+          <a class="link-btn" href="https://github.com/Pavluke/censor_it_flutter" target="_blank">
+            <svg viewBox="0 0 16 16" fill="currentColor">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+            </svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+      <div class="demo-area">
+        <div class="demo-label">Live demo — type text with profanity</div>
+        <div class="censor-demo">
+          <div class="censor-controls">
+            <span
+              style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.1em;margin-right:4px">mode:</span>
+            <button class="mode-btn active" data-mode="mask">mask ****</button>
+            <button class="mode-btn" data-mode="tag">[censored]</button>
+            <button class="mode-btn" data-mode="blur">blur (tap)</button>
+          </div>
+          <div>
+            <div class="output-label">input</div>
+            <textarea class="censor-input" id="censorInput" rows="2"
+              placeholder="Type something with profanity…">This is a fucking example with some shit words</textarea>
+          </div>
+          <div>
+            <div class="output-label">output</div>
+            <div class="censor-output" id="censorOutput"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DEBANG ═══ -->
+    <div class="pkg">
+      <div class="pkg-header">
+        <div class="pkg-meta">
+          <div class="pkg-name">debang</div>
+          <div class="pkg-desc">Replaces the <code
+              style="font-family:'DM Mono',monospace;color:var(--accent);font-size:13px">!</code> operator with
+            documented assertions — forces you to explain why a value can't be null, making crashes informative instead
+            of cryptic.</div>
+        </div>
+        <div class="pkg-links">
+          <a class="link-btn" href="https://github.com/Pavluke/debang" target="_blank">
+            <svg viewBox="0 0 16 16" fill="currentColor">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+            </svg>
+            GitHub
+          </a>
+          <a class="link-btn" href="https://pub.dev/packages/debang" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            </svg>
+            pub.dev
+          </a>
+        </div>
+      </div>
+      <div class="demo-area">
+        <div class="demo-label">Simulate null crash — see the difference</div>
+        <div class="debang-demo">
+          <div class="debang-columns">
+            <div>
+              <div class="debang-col-label bad">✗ without debang</div>
+              <div class="code-block"><span class="kw">String</span><span class="fg">? value = </span><span
+                  class="kw">null</span><span class="fg">;</span>
+                <span class="kw">final</span><span class="fg"> result = value</span><span class="fg">!</span><span
+                  class="fg">;</span>
+              </div>
+            </div>
+            <div>
+              <div class="debang-col-label good">✓ with debang</div>
+              <div class="code-block"><span class="kw">String</span><span class="fg">? value = </span><span
+                  class="kw">null</span><span class="fg">;</span>
+                <span class="kw">final</span><span class="fg"> result = value.</span><span class="fn">debang</span><span
+                  class="fg">(</span>
+                <span class="str">'Set in init() before this call'</span><span class="fg">,</span>
+                <span class="fg">);</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="crash-btn" id="debangCrashBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            simulate crash
+          </button>
+
+          <div class="debang-columns">
+            <div>
+              <div class="error-output bad" id="debangBadOut"></div>
+            </div>
+            <div>
+              <div class="error-output good" id="debangGoodOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ══ SNAP FLOATER DEMO ══
+    (() => {
+      const demo = document.getElementById('snapDemo');
+      const btn = document.getElementById('floaterBtn');
+      const PAD = 12;
+      const SNAP_POSITIONS = ['tl', 'tr', 'bl', 'br'];
+
+      let currentSnap = 'br';
+      let dragging = false;
+      let startX, startY, btnLeft, btnTop;
+
+      function getSnapCoords(pos) {
+        const dw = demo.offsetWidth;
+        const dh = demo.offsetHeight;
+        const bw = btn.offsetWidth;
+        const bh = btn.offsetHeight;
+        return {
+          tl: { left: PAD, top: PAD },
+          tr: { left: dw - bw - PAD, top: PAD },
+          bl: { left: PAD, top: dh - bh - PAD },
+          br: { left: dw - bw - PAD, top: dh - bh - PAD },
+        }[pos];
+      }
+
+      function snapTo(pos, animate = true) {
+        const { left, top } = getSnapCoords(pos);
+        currentSnap = pos;
+        btn.style.left = left + 'px';
+        btn.style.top = top + 'px';
+        if (animate) {
+          btn.classList.add('snapping');
+          setTimeout(() => btn.classList.remove('snapping'), 400);
+        }
+      }
+
+      function nearestSnap(cx, cy) {
+        const dw = demo.offsetWidth;
+        const dh = demo.offsetHeight;
+        const midX = dw / 2, midY = dh / 2;
+        return (cx < midX ? (cy < midY ? 'tl' : 'bl') : (cy < midY ? 'tr' : 'br'));
+      }
+
+      // init
+      snapTo('br', false);
+
+      btn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        btn.setPointerCapture(e.pointerId);
+        dragging = true;
+        demo.classList.add('dragging');
+        const rect = btn.getBoundingClientRect();
+        const dRect = demo.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        btnLeft = rect.left - dRect.left;
+        btnTop = rect.top - dRect.top;
+        btn.classList.remove('snapping');
+      });
+
+      btn.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const dw = demo.offsetWidth - btn.offsetWidth;
+        const dh = demo.offsetHeight - btn.offsetHeight;
+        btn.style.left = Math.max(0, Math.min(dw, btnLeft + dx)) + 'px';
+        btn.style.top = Math.max(0, Math.min(dh, btnTop + dy)) + 'px';
+      });
+
+      btn.addEventListener('pointerup', e => {
+        if (!dragging) return;
+        dragging = false;
+        demo.classList.remove('dragging');
+        const cx = parseFloat(btn.style.left) + btn.offsetWidth / 2;
+        const cy = parseFloat(btn.style.top) + btn.offsetHeight / 2;
+        snapTo(nearestSnap(cx, cy));
+      });
+    })();
+
+    // ══ CENSOR DEMO ══
+    (() => {
+      const PROFANITY = [
+        /\bfuck(?:ing?|ed|s)?\b/gi,
+        /\bshit(?:s|ty)?\b/gi,
+        /\bbitch(?:es)?\b/gi,
+        /\bass(?:es|hole)?\b/gi,
+        /\bdamn\b/gi,
+        /\bcrap\b/gi,
+        /\bpiss(?:ed)?\b/gi,
+        /\bcunt\b/gi,
+        /\bbastard\b/gi,
+      ];
+
+      let mode = 'mask';
+
+      function censor(text) {
+        // split text into tokens preserving positions
+        const parts = [];
+        let last = 0;
+
+        // collect all matches
+        const matches = [];
+        PROFANITY.forEach(re => {
+          re.lastIndex = 0;
+          let m;
+          const r = new RegExp(re.source, re.flags);
+          while ((m = r.exec(text)) !== null) {
+            matches.push({ start: m.index, end: m.index + m[0].length, word: m[0] });
+          }
+        });
+
+        // sort & deduplicate overlapping
+        matches.sort((a, b) => a.start - b.start);
+        const deduped = [];
+        for (const m of matches) {
+          if (deduped.length && m.start < deduped[deduped.length - 1].end) continue;
+          deduped.push(m);
+        }
+
+        const output = document.getElementById('censorOutput');
+        output.innerHTML = '';
+
+        let cursor = 0;
+        for (const m of deduped) {
+          if (m.start > cursor) {
+            output.appendChild(document.createTextNode(text.slice(cursor, m.start)));
+          }
+          const span = document.createElement('span');
+          span.classList.add('censored-word', 'mode-' + mode);
+          if (mode === 'mask') {
+            span.textContent = '*'.repeat(m.word.length);
+          } else if (mode === 'tag') {
+            span.textContent = '[censored]';
+          } else {
+            span.textContent = m.word;
+            span.addEventListener('click', () => span.classList.toggle('revealed'));
+          }
+          output.appendChild(span);
+          cursor = m.end;
+        }
+        if (cursor < text.length) {
+          output.appendChild(document.createTextNode(text.slice(cursor)));
+        }
+        if (deduped.length === 0) {
+          output.textContent = text || '';
+        }
+      }
+
+      document.getElementById('censorInput').addEventListener('input', e => {
+        censor(e.target.value);
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          mode = btn.dataset.mode;
+          censor(document.getElementById('censorInput').value);
+        });
+      });
+
+      // init
+      censor(document.getElementById('censorInput').value);
+    })();
+
+    // ══ DEBANG DEMO ══
+    (() => {
+      const btn = document.getElementById('debangCrashBtn');
+      const badOut = document.getElementById('debangBadOut');
+      const goodOut = document.getElementById('debangGoodOut');
+
+      btn.addEventListener('click', () => {
+        badOut.classList.add('visible');
+        goodOut.classList.add('visible');
+
+        badOut.textContent =
+          `Unhandled exception:
+Null check operator used on a null value
+
+#0  main (file:///app/main.dart:2)`;
+
+        goodOut.textContent =
+          `Unhandled exception:
+DebangException: assertion failed
+
+Assertion: Set in init() before this call
+Expected:  String
+Method:    UserService.loadProfile
+File:      package:app/src/user_service.dart:42`;
+
+        btn.textContent = 'simulate again';
+      });
+    })();
+
+    // ══ QUERY PARAM REORDER ══
+    (() => {
+      const pkg = new URLSearchParams(location.search).get('pkg');
+      if (!pkg) return;
+
+      const list = document.querySelector('.packages');
+      const cards = [...list.querySelectorAll('.pkg')];
+
+      const target = cards.find(card =>
+        card.querySelector('.pkg-name')?.textContent.trim() === pkg
+      );
+      if (!target || target === cards[0]) return;
+
+      list.insertBefore(target, cards[0]);
+
+      // re-trigger animations with adjusted delays
+      list.querySelectorAll('.pkg').forEach((card, i) => {
+        card.style.animation = 'none';
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        requestAnimationFrame(() => {
+          card.style.animation = `rise 0.7s ease forwards ${0.3 + i * 0.15}s`;
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
